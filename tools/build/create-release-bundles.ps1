@@ -91,7 +91,11 @@ foreach ($name in @('ASAP.csproj', 'ASAP.sln', 'Program.cs', 'appsettings.json',
                     'Dockerfile.dockerignore', '.dockerignore', 'README.md', 'validate-docker-package-allowlist.ps1')) {
     Copy-Item -LiteralPath (Join-Path $SignalForgeRoot $name) -Destination $source
 }
-foreach ($name in @('src', 'wwwroot', 'samples', 'eng', 'tests', 'packages', 'deploy')) {
+foreach ($name in @('.gitmodules', '.gitlab-ci.yml')) {
+    $optionalSource = Join-Path $SignalForgeRoot $name
+    if (Test-Path -LiteralPath $optionalSource -PathType Leaf) { Copy-Item -LiteralPath $optionalSource -Destination $source }
+}
+foreach ($name in @('src', 'wwwroot', 'samples', 'eng', 'tests', 'packages', 'deploy', 'k8s')) {
     Copy-Tree (Join-Path $SignalForgeRoot $name) (Join-Path $source $name)
 }
 Copy-Tree (Join-Path $SignalForgeRoot 'rti/nupkg') (Join-Path $source 'rti/nupkg')
