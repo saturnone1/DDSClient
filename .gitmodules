@@ -1,6 +1,6 @@
 [submodule "DDSCPP"]
 	path = DDSCPP
-	url = ../DDS_CPP.git
+	url = ../dds_cpp.git
 [submodule "DDS_Nuget"]
 	path = DDS_Nuget
-	url = ../DDS_Nuget.git
+	url = ../dds_nuget.git
