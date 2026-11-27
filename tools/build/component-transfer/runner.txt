@@ -1,0 +1,22 @@
+GitLab Runner
+
+Runner는 공식 GitLab 작업 실행 프로그램이다. SDK나 컴파일러를 대신하지 않는다.
+기존 Runner가 있거나 수동 빌드만 할 경우 이 폴더는 반입하지 않아도 된다.
+gitlab-runner.exe는 이 PC에서 준비된 공식 실행 파일을 복사한 것이며 등록 설정은 포함하지 않는다.
+
+새 장비의 기본 절차
+1. 운영체제에 맞는 공식 Runner와 빌드 도구를 준비한다.
+2. GitLab 프로젝트에서 Runner를 생성하고 인증 토큰을 발급한다.
+3. Windows에서 gitlab-runner.exe register를 실행한다.
+4. 실제 GitLab URL, 인증 토큰, shell 실행 방식, pwsh를 설정한다.
+5. GitLab에서 태그 dds-windows와 보호 브랜치·프로젝트 범위를 설정한다.
+6. GitLab·Harbor 인증서를 신뢰하도록 구성하고 필요한 CI 변수를 등록한다.
+7. Windows 서비스 또는 관리 프로세스로 Runner를 실행한다.
+
+Windows Shell 방식은 PowerShell 7·Python·Git·.NET·RTI SDK·라이선스·Docker가 필요하다.
+Kubernetes 배포에는 kubectl과 제한된 KUBECONFIG가 필요하다.
+Linux 방식은 Linux용 SDK와 빌드 이미지 및 CI 스크립트 변경이 필요하다.
+
+eng/ 아래 기존 스크립트는 이 PC의 로컬 검증 기록용이다.
+F 드라이브·localhost·docker-desktop·로컬 비밀 파일에 의존하므로 다른 장비에서 그대로 실행하지 않는다.
+실제 토큰과 config.toml은 별도로 안전하게 생성하고 접근 권한을 제한한다.
