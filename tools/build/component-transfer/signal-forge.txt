@@ -1,0 +1,18 @@
+Signal Forge
+
+필요한 것: DDSClient 소스, .NET 9 SDK, RTI 코드 생성 환경과 라이선스.
+Linux Docker 빌드 시 .NET SDK·실행 기반 이미지를 내부 레지스트리에 준비한다.
+
+소스 빌드: 상위 prepare-sources.ps1 → eng/prepare-ddsclient.ps1 → dotnet build ASAP.csproj --configfile nuget.config
+Docker 빌드: 메시지 코드 생성 후 이 폴더에서 docker build -t signal-forge:local .
+Docker 배포: deploy/의 설명과 compose.yaml을 사용한다.
+Kubernetes 배포: k8s/signal-forge.yaml과 k8s/README.ko.md를 사용한다.
+
+GitLab·Harbor 서버를 앱과 함께 설치할 필요는 없다.
+.gitlab-ci.yml과 eng/push-harbor-image.ps1 등은 기존 서버에 연결하는 앱 작업이므로 유지한다.
+기존 GitLab에서는 프로젝트 변수로 Harbor 주소·계정·KUBECONFIG를 설정한다.
+현재 CI는 dds-windows 태그의 Windows Runner용이며 Linux Runner 전용 전환은 아직 하지 않았다.
+DDSClient 변경을 자동 수신하는 파이프라인은 아직 없으며 참조 커밋을 갱신해야 한다.
+
+빌드된 메시지 모듈은 DLL과 계약 XML을 함께 교체한다. QoS XML은 빌드 후 수정 가능하다.
+앱 실행 파일·컨테이너 이미지는 이 소스 분리본에 포함하지 않는다.

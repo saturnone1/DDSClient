@@ -1,0 +1,15 @@
+로컬 GitLab 검증 환경
+
+기존 gitlab.mits3.internal을 사용하는 반입에서는 이 폴더가 필요 없다.
+앱 파이프라인 파일은 signal-forge/.gitlab-ci.yml에 있으므로 이 폴더를 제외해도 남는다.
+
+eng: 로컬 설치·프로젝트 준비·소스 푸시 참고 스크립트.
+k8s/infrastructure: 로컬 GitLab Helm 설정, PostgreSQL·Valkey·MinIO, HTTPS 프록시.
+설정은 Docker Desktop Kubernetes와 로컬 포트·테스트 CA를 전제로 한다.
+설치 스크립트에는 Harbor 설치가 생성한 로컬 CA를 사용하는 연결이 남아 있다.
+자격증명은 미포함이며 이 폴더만으로 곧바로 독립 설치되는 운영 패키지가 아니다.
+기존 로컬 스크립트 실행 시 원래 Signal Forge 경로와 비밀 파일 배치를 먼저 검토한다.
+
+폐쇄망 기존 GitLab에서는 mits3 그룹과 signal-forge·ddsclient·dds_cpp·dds_nuget 프로젝트를 준비한다.
+소스와 하위 저장소를 올리고 Runner·보호 변수·브랜치 정책을 등록한다.
+GitLab 서비스 데이터, 저장소 서버 데이터, 인증서 개인키와 토큰은 반입하지 않는다.

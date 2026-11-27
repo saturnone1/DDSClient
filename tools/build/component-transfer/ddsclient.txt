@@ -1,0 +1,15 @@
+DDSClient
+
+DDS_Nuget: C# Core 소스. DDSCPP: C++ Core 소스.
+definitions: 독립 메시지 모듈 XML과 QoS 설정.
+tools/codegen: XML을 읽어 언어별 메시지 코드를 생성한다.
+generated: 빌드 준비 과정에서 생성하며 이 복사본에서는 제외한다.
+Core는 특정 DDSSim 메시지 모듈을 필수로 요구하지 않는다.
+
+빌드 진입점은 루트 build.ps1·build-linux.ps1·build-all.ps1이며 옵션은 README.md를 따른다.
+Windows C++ 빌드에는 MSVC 등 지원 컴파일러가 필요하고 Linux에는 해당 플랫폼 RTI SDK가 필요하다.
+offline-tools/nuget은 로컬 패키지 피드이며 대형 설치 파일·Rocky 빌드 이미지 tar는 별도다.
+상용 RTI SDK와 실제 라이선스는 해당 환경에 별도로 준비한다.
+
+이 폴더만 가져가 라이브러리를 빌드할 수 있으며 GitLab·Harbor·Signal Forge 설치는 불필요하다.
+Signal Forge에서 사용할 때는 상위 prepare-sources.ps1로 내부 프로젝트 참조를 준비한다.
