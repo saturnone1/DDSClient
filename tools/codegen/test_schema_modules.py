@@ -22,13 +22,13 @@ class SchemaModulesTests(unittest.TestCase):
             for suffix in [".cs", "Plugin.cs"]:
                 (root / ("Example" + suffix)).write_text("namespace Common { }", encoding="utf-8")
             isolate_directory(xml, root, "c#")
-            first = (root / "ModuleContract.g.cs").read_text()
+            first = (root / "ModuleContract.g.cs").read_text(encoding="utf-8")
             xml.write_bytes(xml.read_bytes().replace(b"\n", b"\r\n"))
             isolate_directory(xml, root, "c#")
-            self.assertEqual(first, (root / "ModuleContract.g.cs").read_text())
-            xml.write_text(xml.read_text().replace('name="Status"', 'name="Changed"'), encoding="utf-8")
+            self.assertEqual(first, (root / "ModuleContract.g.cs").read_text(encoding="utf-8"))
+            xml.write_text(xml.read_text(encoding="utf-8").replace('name="Status"', 'name="Changed"'), encoding="utf-8")
             isolate_directory(xml, root, "c#")
-            self.assertNotEqual(first, (root / "ModuleContract.g.cs").read_text())
+            self.assertNotEqual(first, (root / "ModuleContract.g.cs").read_text(encoding="utf-8"))
 
     def test_signal_forge_selection_contains_optional_module_without_absolute_paths(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -36,7 +36,7 @@ class SchemaModulesTests(unittest.TestCase):
             (root / "Extra.xml").write_text('<dds><types><module name="Common"><struct name="Status"/></module></types></dds>')
             target = root / "build/selected.props"
             signal_forge_props(root, target)
-            content = target.read_text()
+            content = target.read_text(encoding="utf-8")
             self.assertIn('Include="Extra"', content)
             self.assertIn('DdsAmbassador.Messages.ExtraMessages.Module', content)
             self.assertIn('$(MSBuildThisFileDirectory)', content)
@@ -126,12 +126,12 @@ class SchemaModulesTests(unittest.TestCase):
         cpp = self.root / "cpp"
         generate(xml, csharp, "c#", self.root / "missing-rti", core, generated)
         generate(xml, cpp, "C++11", self.root / "missing-rti", pregenerated=generated)
-        self.assertIn("global::DdsModules_Radar.@A.@Track", (csharp / "RadarMessages.cs").read_text())
-        project = (csharp / "DdsAmbassador.Messages.Radar.csproj").read_text()
+        self.assertIn("global::DdsModules_Radar.@A.@Track", (csharp / "RadarMessages.cs").read_text(encoding="utf-8"))
+        project = (csharp / "DdsAmbassador.Messages.Radar.csproj").read_text(encoding="utf-8")
         self.assertIn("<AssemblyName>DdsAmbassador.Messages.Radar</AssemblyName>", project)
         reference = ET.fromstring(project).find(".//ProjectReference").get("Include")
         self.assertEqual(core.resolve(), (csharp / reference).resolve())
-        self.assertIn('RtiMessageType<DdsModules_Radar::A::Track>("Track")', (cpp / "RadarMessages.cpp").read_text())
+        self.assertIn('RtiMessageType<DdsModules_Radar::A::Track>("Track")', (cpp / "RadarMessages.cpp").read_text(encoding="utf-8"))
         self.assertEqual(before, {p.name: p.read_bytes() for p in generated.iterdir()})
 
     def test_cpp_backend_rejects_incomplete_offline_types(self):
