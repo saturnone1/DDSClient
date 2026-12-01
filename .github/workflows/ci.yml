@@ -22,7 +22,25 @@ jobs:
       - name: Verify repository inputs
         run: |
           python -m unittest discover -s tools/codegen -p 'test_*.py' -v
-          python tools/codegen/schema_modules.py --manifest /tmp/dds-modules.json --list
+          manifest="$RUNNER_TEMP/dds-modules.txt"
+          python tools/codegen/schema_modules.py --manifest "$manifest" --list
+          python - "$manifest" <<'PY'
+          import os
+          import sys
+          from pathlib import Path
+
+          modules = Path(sys.argv[1]).read_text(encoding="utf-8").strip().split(";")
+          if not all(modules) or len(modules) != len(set(modules)):
+              raise SystemExit("The schema manifest must contain unique, non-empty module names.")
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
+              summary.write(f"### DDS schema verification\n\nValidated {len(modules)} module names.\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dds-schema-manifest
+          path: ${{ runner.temp }}/dds-modules.txt
+          if-no-files-found: error
+          retention-days: 7
 
   ci-gate:
     name: CI Gate
