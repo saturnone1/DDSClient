@@ -1,59 +1,69 @@
 # DDSClient
 
-C#·C++ DDS 라이브러리와 CLI를 함께 빌드하는 저장소입니다.
-공통 코어와 메시지 모듈(DDSSim·Telemetry)을 분리하고, 연결마다 모듈·토픽·Domain·QoS를 선택합니다.
-`definitions/`에 메시지 XML을 추가하면 C#·C++ 모듈과 패키지를 자동 생성합니다([입력 규칙](docs/build.md#xml-추가로-메시지-패키지-만들기)).
-한 프로세스에서 여러 연결을 독립적으로 사용할 수 있으며 새 메시지 모듈 때문에 코어를 재빌드할 필요는 없습니다.
-문서는 **이 README에서 시작하고, 상세 내용은 `docs/` 한 곳에서 관리**합니다.
+[한국어](README.ko.md) · **English**
 
-## 문서
+> Typed DDS client libraries for C# (.NET 9) and C++20 on RTI Connext DDS 7.3.1, plus a CLI. Message types are generated from XML definitions into independent modules, so adding a schema never requires rebuilding the core.
 
-- [빌드·폐쇄망 배포](docs/build.md): Windows, Rocky 9.7·10.0, 도구 설치, 소스 ZIP
-- [연결·송수신 설정](docs/configuration.md): 코드 API, 메시지 선택, QoS, 환경변수
-- [C# 사용법·API](docs/csharp.md): NuGet 설치, 송수신, 수명 관리
-- [C++ 사용법·API](docs/cpp.md): CMake 연동, 송수신, 수명 관리
-- [CLI·Kubernetes](docs/cli.md): 명령행 도구와 수동 통신 확인
-- [구조·API 대응](docs/architecture.md): 내부 동작과 C#·C++ 대응
-- [외부 구성요소 고지](THIRD-PARTY-NOTICES.md)
+![.NET](https://img.shields.io/badge/.NET-9-512BD4)
+![C++](https://img.shields.io/badge/C%2B%2B-20-00599C)
+![RTI Connext DDS](https://img.shields.io/badge/RTI%20Connext%20DDS-7.3.1-0F6CBD)
+![Build](https://img.shields.io/badge/build-Windows%20%7C%20Rocky%209.7%20%7C%2010.0-lightgrey)
 
-## 빠른 시작
+This is the parent repository. It owns the shared XML definitions, code generators, CLI, offline tooling and all detailed documentation; the C# and C++ libraries live in the `DDS_Nuget/` and `DDSCPP/` submodules.
 
-Windows에서는 PowerShell 7(`pwsh`)에서 실행하세요. `build.ps1`의 기본 대상은 Windows입니다.
+## Features
+
+- Common core with message modules (`DDSSim`, `Telemetry`, `Diagnostics`, `NetworkA`, `NetworkB`); each connection chooses modules, topics, domain and QoS.
+- Drop an XML file into `definitions/` and the C# and C++ modules and packages are generated automatically ([input rules](docs/build.md)).
+- Several independent connections per process, with bounded shutdown cleanup.
+- CLI (`cli/csharp`, `cli/cpp`) for manual publish/subscribe checks of DDSSim messages.
+- Offline build packaging for air-gapped networks: source ZIP, offline tools and a Rocky Linux builder image.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  XML[definitions/*.xml<br/>messages + qos_profiles.xml] --> GEN[tools/codegen]
+  GEN --> CS[DDS_Nuget<br/>C# core + modules]
+  GEN --> CPP[DDSCPP<br/>C++ core + modules]
+  CS --> RTI[(RTI Connext DDS 7.3.1)]
+  CPP --> RTI
+  CLI[cli/csharp · cli/cpp] --> CS
+  CLI --> CPP
+```
+
+| Path | Purpose |
+|---|---|
+| `definitions/` | Message schemas and shared `qos_profiles.xml` |
+| `DDS_Nuget/`, `DDSCPP/` | C# and C++ libraries and tests (submodules) |
+| `cli/` | CLIs and cross-language send/receive tests |
+| `tools/codegen/` | Shared XML discovery, validation and code generation |
+| `tools/build/`, `tools/docker/` | Build implementation and Docker verification |
+| `offline-tools/` | Air-gapped installers, images and NuGet dependencies |
+| `docs/` | All detailed guides (Korean) |
+
+## Quick start
+
+On Windows use PowerShell 7 (`pwsh`):
 
 ```powershell
 git clone --recurse-submodules https://github.com/saturnone1/DDSClient.git
 cd DDSClient
-.\build.ps1 -Doctor
+.\build.ps1 -Doctor                              # check prerequisites
 .\build.ps1 -Target Windows
-.\build.ps1 -Target Linux -RockyVersion 9.7
-.\build.ps1 -Target Linux -RockyVersion 10.0
+.\build.ps1 -Target Linux -RockyVersion 9.7      # needs Docker
 ```
 
-이미 clone했다면 `git submodule update --init --recursive`로 하위 저장소를 받으세요.
-폐쇄망에는 소스 ZIP을 사용합니다. 설치 파일·builder image는 Git에 포함하지 않으므로
-Git checkout만 복사해서는 폐쇄망 빌드에 충분하지 않습니다.
-Visual Studio, RTI 설치·라이선스, Linux 빌드용 Docker는 별도로 준비합니다.
-`-Doctor`는 선택한 대상의 준비 상태를 검사하며 필수 조건이 없으면 실패합니다.
-CMake 등이 PATH에 없으면 `offline-tools/windows-x64/install-tools.ps1`을 관리자 권한으로
-실행한 뒤 새 PowerShell 7 창을 여세요. 기존 `build-all.ps1`은 Windows 전용 호환 진입점입니다.
+If you already cloned, run `git submodule update --init --recursive`. For air-gapped hosts use the source ZIP (`./create-source-package.ps1`): installers and builder images are not stored in Git. The default connection targets domain 0 on real RTI; discovery is configured in the QoS XML.
 
-## 저장소 구조
+Guides (Korean): [build and offline](docs/build.md) · [configuration](docs/configuration.md) · [C#](docs/csharp.md) · [C++](docs/cpp.md) · [CLI and Kubernetes](docs/cli.md) · [architecture](docs/architecture.md) · [third-party notices](THIRD-PARTY-NOTICES.md).
 
-- `definitions/`: 메시지 스키마 `DDSSim.xml`·`Telemetry.xml`, 공통 `qos_profiles.xml`
-- `DDS_Nuget/`: C# 라이브러리·테스트
-- `DDS_Nuget/core/`: Core 구현·프로젝트. 메시지별 프로젝트·생성 코드는 `modules/`에서 관리합니다.
-- `DDSCPP/`: C++ 라이브러리·테스트
-- `cli/csharp/`, `cli/cpp/`, `cli/tests/`: CLI와 상호 송수신 검증
-- `docs/`: 모든 상세 안내서
-- `tools/codegen/`: C#·C++ 공통 XML 탐색·검증·코드 생성 도구
-- `tools/build/`, `tools/docker/`: 빌드 구현과 Docker 검증. 루트 PowerShell 진입 명령은 유지합니다.
-- `offline-tools/`: 폐쇄망 설치·이미지 도구와 공통 `nuget/` 의존성
-- `artifacts/`: 빌드·패키지 결과 (Git 제외)
+## Requirements
 
-하위 모듈은 공통 definitions와 CLI를 참조하므로 이 최상위 저장소에서 작업하세요.
-연결과 송수신 메시지는 코드 옵션으로 지정하며 기본 연결은 domain 0의 실제 RTI입니다.
-Discovery는 QoS XML에서 설정합니다. DDSSim.xml은 타입·레지스트리 생성용 빌드 입력이며
-실행 시에는 qos_profiles.xml만 필요합니다.
+- PowerShell 7, Visual Studio x64 C++ tools (Windows), .NET 9 SDK, CMake, Python
+- RTI Connext DDS 7.3.1 with its own license, supplied separately (not bundled)
+- Docker for the Windows-hosted Linux build
 
-소스 ZIP 생성: `./create-source-package.ps1`.
-NuGet 표시용 README는 패키지에 포함해야 하므로 해당 프로젝트에 짧은 소개만 유지합니다.
+## License
+
+No license file is present in this repository, so all rights are reserved by the owner by default. RTI Connext DDS and the offline installers (.NET, CMake, Python, Rocky Linux image) are third-party software under their own terms; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) before redistributing the offline package.
